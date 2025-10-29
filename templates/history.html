@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Typing History</title>
+  <style>
+    table { border-collapse: collapse; margin: 20px auto; }
+    th, td { padding: 8px 12px; border: 1px solid #333; }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;">Typing History</h1>
+  <p style="text-align:center;">
+    <a href="{{ url_for('typing') }}">Take Another Test</a> | 
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </p>
+
+  {% if results %}
+  <table>
+    <tr>
+      <th>#</th>
+      <th>WPM</th>
+      <th>Accuracy</th>
+      <th>Time Taken (s)</th>
+    </tr>
+    {% for result in results %}
+    <tr>
+      <td>{{ loop.index }}</td> <!-- replaces enumerate -->
+      <td>{{ result['wpm'] }}</td>
+      <td>{{ result['accuracy'] }}</td>
+      <td>{{ result['time_taken'] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p style="text-align:center;">No results yet.</p>
+  {% endif %}
+</body>
+</html>

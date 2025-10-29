@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 30px; background: #f4f4f4; }
+    textarea { width: 80%; height: 120px; font-size: 18px; margin-top: 10px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+    .container { background: #fff; padding: 20px; border-radius: 10px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+    <p id="sentence">{{ sentence }}</p>
+
+    <textarea id="typedText" placeholder="Start typing here..."></textarea><br>
+
+    <!-- Finish Test Button -->
+    <button type="button" onclick="finishTest()">Finish Test</button>
+
+    <!-- Hidden form to send result -->
+    <form id="saveForm" method="POST" action="{{ url_for('save_result') }}">
+      <input type="hidden" name="wpm" id="wpm_input">
+      <input type="hidden" name="accuracy" id="accuracy_input">
+      <input type="hidden" name="time_taken" id="time_input">
+    </form>
+
+    <p>
+      <a href="{{ url_for('history') }}">View History</a> | 
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+  </div>
+
+  <script>
+    let startTime;
+    const sentence = document.getElementById("sentence").innerText;
+    const typedText = document.getElementById("typedText");
+
+    // Start timer on first typing
+    typedText.addEventListener("input", () => {
+      if (!startTime) startTime = new Date().getTime() / 1000;
+    });
+
+    function finishTest() {
+      if (!startTime) {
+        alert("Start typing first!");
+        return;
+      }
+
+      const endTime = new Date().getTime() / 1000;
+      const timeTaken = (endTime - startTime).toFixed(2);
+
+      const typed = typedText.value.trim();
+      const words = typed.split(/\s+/).filter(w => w.length > 0).length;
+      const wpm = Math.round((words / timeTaken) * 60);
+
+      // Accuracy calculation
+      let correctChars = 0;
+      for (let i = 0; i < Math.min(typed.length, sentence.length); i++) {
+        if (typed[i] === sentence[i]) correctChars++;
+      }
+      const accuracy = ((correctChars / sentence.length) * 100).toFixed(2);
+
+      // Set hidden form values
+      document.getElementById("wpm_input").value = wpm > 0 ? wpm : 0;
+      document.getElementById("accuracy_input").value = accuracy;
+      document.getElementById("time_input").value = timeTaken;
+
+      // Submit form to Flask
+      document.getElementById("saveForm").submit();
+    }
+  </script>
+</body>
+</html>

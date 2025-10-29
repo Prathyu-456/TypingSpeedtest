@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+    <p id="sentence">{{ sentence }}</p>
+
+    <textarea id="typedText" rows="5" cols="60" placeholder="Start typing here..."></textarea>
+    <br><br>
+    <button onclick="finishTest()">Finish</button>
+
+    <div id="results" style="display:none; margin-top:20px;">
+      <h2>Results</h2>
+      <p><b>Time Taken:</b> <span id="timeTaken"></span> seconds</p>
+      <p><b>Words Per Minute (WPM):</b> <span id="wpm"></span></p>
+      <p><b>Accuracy:</b> <span id="accuracy"></span>%</p>
+      <button onclick="window.location.reload()">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    let startTime;
+    const sentence = document.getElementById("sentence").innerText;
+    const typedText = document.getElementById("typedText");
+
+    typedText.addEventListener("focus", () => {
+      if (!startTime) {
+        startTime = new Date().getTime() / 1000;
+      }
+    });
+
+    function finishTest() {
+      const endTime = new Date().getTime() / 1000;
+      const timeTaken = (endTime - startTime).toFixed(2);
+
+      const typed = typedText.value.trim();
+      const wordCount = typed.split(/\s+/).length;
+      const wpm = Math.round((wordCount / timeTaken) * 60);
+
+      let correctChars = 0;
+      for (let i = 0; i < Math.min(typed.length, sentence.length); i++) {
+        if (typed[i] === sentence[i]) correctChars++;
+      }
+      const accuracy = ((correctChars / sentence.length) * 100).toFixed(2);
+
+      document.getElementById("timeTaken").innerText = timeTaken;
+      document.getElementById("wpm").innerText = wpm > 0 ? wpm : 0;
+      document.getElementById("accuracy").innerText = accuracy;
+      document.getElementById("results").style.display = "block";
+    }
+  </script>
+</body>
+</html>
